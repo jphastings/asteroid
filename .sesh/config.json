@@ -1,0 +1,5 @@
+{
+  "setup": "pnpm install --frozen-lockfile",
+  "copy": [".env"],
+  "sessionSetup": "printf 'PUBLIC_URL=http://127.0.0.1:%s\\nORIGIN=http://127.0.0.1:%s\\n' \"$SESH_SESSION_PORT\" \"$SESH_SESSION_PORT\" > .env.local"
+}
