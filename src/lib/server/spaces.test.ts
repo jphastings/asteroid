@@ -1,6 +1,14 @@
 import { TID } from "@atproto/common-web";
+import { LexError } from "@atproto/lex-data";
 import { describe, expect, it } from "vitest";
-import { entryRkey, parseEntryView } from "./spaces";
+import { entryRkey, isSpacesUnsupportedError, parseEntryView } from "./spaces";
+
+describe("isSpacesUnsupportedError", () => {
+  it("treats a PDS proxying space methods to its appview as lacking spaces", () => {
+    expect(isSpacesUnsupportedError(new LexError("ScopeMissingError", "rpc scope"))).toBe(true);
+    expect(isSpacesUnsupportedError(new LexError("SpaceNotFound", "no space"))).toBe(false);
+  });
+});
 
 const RECORDED_AT = new Date(1756180000000);
 

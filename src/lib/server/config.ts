@@ -27,7 +27,7 @@ export const OAUTH_SCOPE = [...BASE_SCOPES, `include:${PERMISSION_SET}`].join(" 
 export const OAUTH_SCOPE_NO_SPACES = BASE_SCOPES.join(" ");
 
 export function spaceUri(did: string): string {
-  return `at://${did}/space/${SPACE_TYPE}/${SPACE_SKEY}`;
+  return `at:space/${did}/${SPACE_TYPE}/${SPACE_SKEY}`;
 }
 
 export type Config = {

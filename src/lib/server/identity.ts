@@ -1,11 +1,18 @@
 import { getPdsEndpoint } from "@atproto/common-web";
 import { IdResolver } from "@atproto/identity";
-import { getConfig } from "./config";
+import { getConfig, isLoopbackUrl } from "./config";
 
 let resolver: IdResolver | undefined;
 
 export function getIdResolver(): IdResolver {
-  resolver ??= new IdResolver({ plcUrl: getConfig().plcUrl });
+  if (resolver) return resolver;
+  const { plcUrl } = getConfig();
+  // The default fetch is SSRF-protected, so it refuses the dev network's plain
+  // http://localhost PLC.
+  resolver = new IdResolver({
+    plcUrl,
+    fetch: isLoopbackUrl(plcUrl) ? globalThis.fetch : undefined,
+  });
   return resolver;
 }
 

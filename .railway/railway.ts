@@ -2,8 +2,6 @@ import { defineRailway, github, project, service, volume } from "railway/iac";
 
 // Railway Infrastructure as Code: `railway config plan` / `railway config apply`
 // provisions the whole service, including the SQLite volume and env vars.
-// (The legacy railway.json in the repo root covers the plain "connect repo in
-// the dashboard" flow instead; if you apply this file, delete railway.json.)
 export default defineRailway(() => {
   const data = volume("asteroid-data", { sizeMB: 1024 });
 

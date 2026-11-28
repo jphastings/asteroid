@@ -20,6 +20,9 @@ export default defineConfig({
       csrf: { checkOrigin: false },
     }),
   ],
+  // atproto OAuth loopback clients must be reached at 127.0.0.1 (the dev
+  // PUBLIC_URL); Vite's default "localhost" can resolve to [::1] alone.
+  server: { host: "127.0.0.1" },
   test: {
     include: ["src/**/*.test.ts"],
   },

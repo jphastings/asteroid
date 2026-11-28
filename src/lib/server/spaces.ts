@@ -61,13 +61,19 @@ function isRecordAlreadyExistsError(error: unknown): boolean {
   return error instanceof LexError && error.error === "RecordAlreadyExists";
 }
 
-/** A PDS without spaces support rejects the com.atproto.space/simplespace methods outright. */
+/** A PDS without spaces support rejects the com.atproto.space methods outright. */
 export function isSpacesUnsupportedError(error: unknown): boolean {
   return (
     error instanceof LexError &&
-    ["MethodNotImplemented", "NotImplemented", "UnsupportedMethod", "XRPCNotSupported"].includes(
-      error.error,
-    )
+    [
+      "MethodNotImplemented",
+      "NotImplemented",
+      "UnsupportedMethod",
+      "XRPCNotSupported",
+      // A PDS that doesn't know a method proxies it to its appview, which an
+      // OAuth session can only call with a matching rpc: scope.
+      "ScopeMissingError",
+    ].includes(error.error)
   );
 }
 
@@ -77,28 +83,27 @@ function spaceRef(did: string) {
 
 /**
  * Make sure the user's private Pebble Index space exists, creating it on first
- * login. An empty member list means nobody but the owner can access it.
+ * login. A personalspace policy means nobody but the owner can access it.
  */
 export async function ensureSpace(session: OAuthSession): Promise<string> {
   const client = new Client(session);
   try {
-    const existing = await client.call(com.atproto.simplespace.getSpace, {
+    const existing = await client.call(com.atproto.space.getSpace, {
       space: spaceRef(session.did),
     });
-    setSpaceUri(session.did, existing.uri);
-    return existing.uri;
+    setSpaceUri(session.did, existing.space);
+    return existing.space;
   } catch (error) {
     if (!isSpaceNotFoundError(error)) throw error;
   }
 
-  const created = await client.call(com.atproto.simplespace.createSpace, {
-    type: SPACE_TYPE,
+  const created = await client.call(com.atproto.space.createSpace, {
+    spaceType: SPACE_TYPE,
     skey: SPACE_SKEY,
-    policy: { $type: "com.atproto.simplespace.defs#memberListPolicy" },
-    appAccess: { $type: "com.atproto.simplespace.defs#open" },
+    policy: { $type: "com.atproto.personalspace.policy" },
   });
-  setSpaceUri(session.did, created.uri);
-  return created.uri;
+  setSpaceUri(session.did, created.space);
+  return created.space;
 }
 
 /**
@@ -228,7 +233,6 @@ async function listPrivateEntries(session: OAuthSession): Promise<EntryView[]> {
       space: spaceRef(session.did),
       repo: asStringFormat(session.did, "did"),
       limit: 100,
-      reverse: true,
     });
     return result.records
       .map((record) => parseEntryView({ ...record, visibility: "private" }))

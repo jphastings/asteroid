@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const lexicons = [
-  "com.atproto.simplespace.createSpace",
-  "com.atproto.simplespace.getSpace",
+  "com.atproto.space.createSpace",
+  "com.atproto.space.getSpace",
   "com.atproto.space.createRecord",
   "com.atproto.space.deleteRecord",
   "com.atproto.space.listRecords",

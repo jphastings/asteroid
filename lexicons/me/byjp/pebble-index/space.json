@@ -5,7 +5,7 @@
     "main": {
       "type": "space",
       "key": "literal:main",
-      "name": "Pebble Index",
+      "title": "Pebble Index",
       "description": "A private space holding notes, reminders and voice recordings captured by Pebble Index.",
       "collections": [
         "me.byjp.pebble-index.note",

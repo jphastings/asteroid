@@ -1,3 +1,4 @@
+import { asStringFormat } from "@atproto/lex-schema";
 import { ScopePermissions } from "@atproto/oauth-scopes";
 import { describe, expect, it } from "vitest";
 import {
@@ -52,7 +53,7 @@ describe("config", () => {
   });
 
   it("builds the space URI", () => {
-    expect(spaceUri(DID)).toBe(`at://${DID}/space/${SPACE_TYPE}/${SPACE_SKEY}`);
+    expect(spaceUri(DID)).toBe(`at:space/${DID}/${SPACE_TYPE}/${SPACE_SKEY}`);
   });
 
   it("requests repo grants and the permission set alongside atproto and blob scopes", () => {
@@ -81,22 +82,10 @@ describe("config", () => {
       `space:${SPACE_TYPE}?authority=${DID}&skey=${SPACE_SKEY}&collection=${RECORDING_COLLECTION}&action=read&action=create&action=update&action=delete&manage=create`,
     ].join(" ");
     const permissions = new ScopePermissions(expanded);
+    const space = asStringFormat(spaceUri(DID), "space-ref");
+    expect(permissions.allowsSpace(space, { manage: "create" })).toBe(true);
     expect(
-      permissions.allowsSpace({
-        type: SPACE_TYPE,
-        authority: DID,
-        skey: SPACE_SKEY,
-        manage: "create",
-      }),
-    ).toBe(true);
-    expect(
-      permissions.allowsSpace({
-        type: SPACE_TYPE,
-        authority: DID,
-        skey: SPACE_SKEY,
-        collection: RECORDING_COLLECTION,
-        action: "create",
-      }),
+      permissions.allowsSpace(space, { collection: RECORDING_COLLECTION, action: "create" }),
     ).toBe(true);
   });
 });
